@@ -1,0 +1,5 @@
+{
+  "framework": "nextjs",
+  "buildCommand": "npm install && npx prisma generate && npm run build",
+  "installCommand": "npm install"
+}

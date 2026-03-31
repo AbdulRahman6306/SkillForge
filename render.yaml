@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: skillforge
+    env: node
+    region: oregon
+    repo: https://github.com/AbdulRahman6306/SkillForge # Modify with your repository URL
+    buildCommand: npm install && npx prisma migrate deploy && npm run build
+    startCommand: npm run start
+    envVars:
+      - key: NODE_VERSION
+        value: 20.x
+      - key: DATABASE_URL
+        sync: false # Needs to be configured in Render dashboard
+      - key: NEXTAUTH_SECRET
+        generateValue: true
+      - key: NEXTAUTH_URL
+        sync: false # Set this to your Render app URL in the dashboard
