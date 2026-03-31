@@ -1,0 +1,75 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+
+
+model User {
+  id            String    @id @default(cuid())
+  uid           String?   @unique
+  name          String?
+  email         String?   @unique
+  password      String?
+  role          String    @default("STUDENT")
+  image         String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  // For Students
+  profile       Profile?
+  progress      Progress[]
+
+  // For Teachers (optional associations)
+  students      User[]    @relation("TeacherStudents")
+  teacher       User?     @relation("TeacherStudents", fields: [teacherId], references: [id])
+  teacherId     String?
+}
+
+model Profile {
+  id             String   @id @default(cuid())
+  userId         String   @unique
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  leetcodeUrl    String?
+  hackerrankUrl  String?
+  codechefUrl    String?
+  codeforcesUrl  String?
+  
+  leetcodeStats   String? // JSON string containing fetched stats
+  hackerrankStats String?
+  
+  lastSynced     DateTime?
+}
+
+model Problem {
+  id          String   @id @default(cuid())
+  title       String
+  category    String   // e.g., "Arrays", "Linked Lists"
+  difficulty  String   // "Easy", "Medium", "Hard"
+  url         String   @unique
+  platform    String   // "LeetCode", "HackerRank", etc.
+  description String?
+  
+  progress    Progress[]
+}
+
+model Progress {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  problemId String
+  problem   Problem  @relation(fields: [problemId], references: [id], onDelete: Cascade)
+  
+  status    String   @default("UNSOLVED") // "SOLVED", "IN_PROGRESS", "UNSOLVED"
+  solvedAt  DateTime?
+  
+  @@unique([userId, problemId])
+}
